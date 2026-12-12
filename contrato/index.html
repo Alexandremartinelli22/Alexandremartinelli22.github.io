@@ -207,15 +207,15 @@ button{font-family:inherit;cursor:pointer;border:none}
       <div class="body" id="revContrato"></div></div>
     <div class="actions">
       <button class="btn ghost" type="button" data-back="3">Voltar</button>
-      <button class="btn" id="btnSend" type="button">Gerar solicitação</button>
+      <button class="btn" id="btnSend" type="button">Enviar solicitação</button>
     </div>
-    <div class="note">Ao gerar, você baixa o documento e o e-mail já sai endereçado para a Risomed.</div>
+    <div class="note">Ao enviar, você baixa uma cópia e o documento segue para a Risomed.</div>
   </section>
 
   <section class="done" id="done">
     <div class="check"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5 5L20 6.5" stroke="#1F7A4D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-    <h1>Solicitação pronta</h1>
-    <p class="lead" id="doneLead">O documento foi baixado. Agora abra o e-mail já preenchido e anexe o arquivo.</p>
+    <h1 id="saidaTitulo">Solicitação pronta</h1>
+    <p class="lead" id="saidaLead">O documento foi baixado. Agora abra o e-mail já preenchido e anexe o arquivo.</p>
     <div class="actions">
       <button class="btn dark" id="btnPdf" type="button">Baixar de novo</button>
       <button class="btn" id="btnMail" type="button">Abrir e-mail</button>
@@ -227,6 +227,11 @@ button{font-family:inherit;cursor:pointer;border:none}
     <div class="note" id="doneNote"></div>
   </section>
 </div>
+
+<form id="envioForm" method="post" enctype="text/plain" target="envioAlvo" style="display:none">
+  <input type="hidden" name="data" id="envioDados">
+</form>
+<iframe name="envioAlvo" id="envioAlvo" style="display:none" title="envio"></iframe>
 
 <script src="app.js"></script>
 
