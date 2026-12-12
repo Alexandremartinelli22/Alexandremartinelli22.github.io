@@ -15,7 +15,6 @@ html,body{margin:0;padding:0}
 body{background:var(--bg);color:var(--ink);font-family:"Inter",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
 .app{max-width:640px;margin:0 auto;padding:26px 20px 90px}
 .top{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:24px}
-.brand .word{font-weight:800;font-size:24px;letter-spacing:-.02em;color:var(--navy);line-height:1}
 .brand .logo{width:104px;height:auto;display:block}
 .brand small{display:block;color:var(--gray);font-size:10.5px;margin-top:9px;letter-spacing:.07em;text-transform:uppercase}
 .stepn{font-size:11.5px;color:var(--gray);letter-spacing:.07em;text-transform:uppercase;padding-bottom:3px}
@@ -64,13 +63,6 @@ button{font-family:inherit;cursor:pointer;border:none}
 .sw span b{display:block;font-weight:600}
 .sw span i{font-style:normal;color:var(--gray);font-size:12px}
 .hidden{display:none}
-.cards{display:grid;gap:10px;margin:2px 0 4px}
-.opt{display:flex;align-items:flex-start;gap:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;cursor:pointer;transition:border-color .15s}
-.opt input{appearance:none;-webkit-appearance:none;width:18px;height:18px;flex:0 0 18px;margin:2px 0 0;border:1.5px solid #CFC9BE;border-radius:50%;background:#fff}
-.opt input:checked{border:5px solid var(--orange)}
-.opt.on{border-color:var(--navy)}
-.opt b{display:block;font-weight:600;font-size:14.5px;line-height:1.35}
-.opt i{font-style:normal;display:block;color:var(--gray);font-size:12px;margin-top:3px;line-height:1.4}
 .seg{display:flex;gap:8px}
 .seg button{flex:1;padding:13px 0;font-size:15px;font-weight:600;color:var(--gray);background:#fff;border:1px solid var(--line);border-radius:12px;transition:.15s}
 .seg button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
@@ -91,6 +83,7 @@ button{font-family:inherit;cursor:pointer;border:none}
 </style>
 </head>
 <body>
+
 <div class="app" id="app">
   <div class="top">
     <div class="brand"><img class="logo" src="/contrato/logo.svg" alt="Risomed"><small>Solicitação de contrato PJ</small></div>
@@ -111,7 +104,10 @@ button{font-family:inherit;cursor:pointer;border:none}
       <div class="tag" id="situacao">Carregando…</div>
       <div class="nm" id="fRazao"></div>
       <div class="fx" id="fFantasia"></div>
-      <dl class="kv"><dt>Endereço</dt><dd id="fEnd"></dd><dt>Telefone</dt><dd id="fFone">—</dd></dl>
+      <dl class="kv">
+        <dt>Endereço</dt><dd id="fEnd"></dd>
+        <dt>Telefone</dt><dd id="fFone">—</dd>
+      </dl>
       <div class="hint" id="fSocio" style="margin-top:12px"></div>
     </div>
     <div class="actions" id="s1actions">
@@ -132,7 +128,7 @@ button{font-family:inherit;cursor:pointer;border:none}
       <div class="row">
         <div class="field small"><label for="mUf">UF</label><input id="mUf" maxlength="2" style="text-transform:uppercase"></div>
         <div class="field"><label for="mCep">CEP</label><input id="mCep" inputmode="numeric"></div>
-        <div class="field"><label for="fone2">Telefone</label><input id="mFone" inputmode="numeric"></div>
+        <div class="field"><label for="mFone">Telefone</label><input id="mFone" inputmode="numeric"></div>
       </div>
       <div class="actions"><button class="btn" id="btnManual" type="button">Continuar</button></div>
     </div>
@@ -194,15 +190,6 @@ button{font-family:inherit;cursor:pointer;border:none}
         <button type="button" data-dia="20">20</button>
       </div>
     </div>
-    <div class="field">
-      <label>Como o benefício chega ao time</label>
-      <div class="cards" id="tipoCards">
-        <label class="opt on"><input type="radio" name="tipo" value="COMPULSORIO" checked>
-          <span><b>A empresa paga para todos</b><i>Todo mundo entra no mesmo dia</i></span></label>
-        <label class="opt"><input type="radio" name="tipo" value="ADESAO">
-          <span><b>Cada funcionário decide se quer</b><i>Ele entra quando aceitar</i></span></label>
-      </div>
-    </div>
     <div class="actions">
       <button class="btn ghost" type="button" data-back="2">Voltar</button>
       <button class="btn" id="btn3" type="button">Conferir</button>
@@ -240,6 +227,8 @@ button{font-family:inherit;cursor:pointer;border:none}
     <div class="note" id="doneNote"></div>
   </section>
 </div>
+
 <script src="/contrato/app.js"></script>
+
 </body>
 </html>
