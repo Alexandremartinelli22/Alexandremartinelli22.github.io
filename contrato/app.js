@@ -258,12 +258,6 @@
       S.contrato.dia = this.dataset.dia;
     });
   });
-  document.querySelectorAll("#tipoCards .opt").forEach(function(o){
-    o.addEventListener("click", function(){
-      document.querySelectorAll("#tipoCards .opt").forEach(function(x){ x.classList.remove("on"); });
-      this.classList.add("on");
-    });
-  });
   $("vidas").addEventListener("input", function(){ this.classList.remove("bad"); });
 
   $("btn3").addEventListener("click", function(){
@@ -271,8 +265,7 @@
     if(!v || +v<1) return fail($("vidas"));
     S.contrato.vidas = v;
     S.contrato.inicio = $("inicio").value || "";
-    var t = document.querySelector('input[name="tipo"]:checked');
-    S.contrato.tipo = t ? t.value : "COMPULSORIO";
+    S.contrato.tipo = "COMPULSORIO";
     renderRev();
     go(4);
   });
@@ -303,7 +296,7 @@
     $("revContrato").innerHTML =
       "<p><b>"+esc(S.contrato.vidas)+"</b> pessoas · início em <b>"+dataBR(S.contrato.inicio)+"</b></p>"+
       "<p>Pagamento todo dia <b>"+esc(S.contrato.dia)+"</b></p>"+
-      "<p>"+(S.contrato.tipo==="COMPULSORIO" ? "A empresa paga para todos" : "Cada funcionário decide se quer")+"</p>"+
+      "<p>A empresa paga para todos — todo mundo entra no mesmo dia</p>"+
       "<p><small>Valor e vendedor entram com a proposta comercial e não aparecem aqui.</small></p>";
   }
 
@@ -454,7 +447,7 @@
     y = Math.min(y8, y0-9.5) - 11;
     y0 = y;
     var y9 = field(L, y0, "Forma de contratação",
-      S.contrato.tipo==="COMPULSORIO" ? "Coletivo com patrocínio — compulsório" : "Coletivo com patrocínio — por adesão", R-L);
+      "Coletivo com patrocínio — compulsório", R-L);
     y = Math.min(y9, y0-9.5) - 11;
     y0 = y;
     var y10 = field(L, y0, "Pessoas no plano", S.contrato.vidas+" vidas", colw);
@@ -566,7 +559,7 @@
       "",
       "CONDIÇÕES",
       "Início "+dataBR(S.contrato.inicio)+" · pagamento dia "+S.contrato.dia,
-      S.contrato.tipo==="COMPULSORIO" ? "Compulsório (a empresa paga para todos)" : "Por adesão (o funcionário decide)",
+      "Compulsório (a empresa paga para todos)",
       S.contrato.vidas+" vidas",
       "",
       "Documento em anexo."
