@@ -12,6 +12,11 @@
     cc:       Q.get("cc")       || "alexandre@armodonto.com,sac@risomed.com.br,patricia@risomed.com.br,anapaula@risomed.com.br"
   };
 
+  // Envio automático: URL do Google Apps Script publicado como "qualquer pessoa".
+  // Enquanto estiver "XXXX", o formulário usa só o botão manual de e-mail.
+  var ENDPOINT = "XXXX";
+  var TOKEN = "rmd-4ee871f0be6c6b5bc5d8";
+
   var S = {
     empresa:{razao:"",fantasia:"",cnpj:"",ie:"ISENTO",cep:"",endereco:"",bairro:"",cidade:"",uf:"",fone:""},
     rep:{nome:"",cpf:"",email:"",celular:"",cargo:""},
@@ -64,9 +69,7 @@
             .replace(/\bLtda\b/g,"Ltda");
   }
 
-  var cur=1;
   function go(n){
-    cur=n;
     document.querySelectorAll(".step").forEach(function(el){ el.classList.toggle("on", +el.dataset.step===n); });
     $("stepn").textContent = n+" de 4";
     $("bar").style.width = (n/4*100)+"%";
@@ -566,8 +569,57 @@
     ].join("\n");
   }
 
+  function b64(bytes){
+    var out = "", CH = 0x8000;
+    for(var i=0;i<bytes.length;i+=CH){
+      out += String.fromCharCode.apply(null, bytes.subarray(i, i+CH));
+    }
+    return btoa(out);
+  }
+
+  // Envia e diz se deu certo: "ok", "falhou" ou "indefinido".
+  // O Google exige corpo text/plain (sem preflight) e redirecionamento seguido.
+  function enviarAutomatico(){
+    var payload = {
+      token: TOKEN,
+      empresa: S.empresa.razao,
+      nomeArquivo: nomeArquivo(),
+      texto: resumoTexto(),
+      emailCliente: S.rep.email,
+      pdf: b64(window.__pdfBytes)
+    };
+
+    return fetch(ENDPOINT, {
+      method: "POST",
+      mode: "cors",
+      redirect: "follow",
+      headers: {"Content-Type": "text/plain;charset=utf-8"},
+      body: "data=" + JSON.stringify(payload)
+    })
+    .then(function(r){ return r.text(); })
+    .then(function(t){
+      try {
+        var j = JSON.parse(t);
+        return (j && j.ok) ? "ok" : "falhou";
+      } catch(e){ return "indefinido"; }
+    })
+    .catch(function(){ return "indefinido"; });
+  }
+
+  function finalizar(titulo, lead, nota){
+    $("saidaTitulo").textContent = titulo;
+    $("saidaLead").textContent = lead;
+    $("doneNote").textContent = nota;
+    document.querySelectorAll(".step").forEach(function(el){ el.classList.remove("on"); });
+    $("done").classList.add("on");
+    $("stepn").textContent = "pronto";
+    $("bar").style.width = "100%";
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+
   $("btnSend").addEventListener("click", function(){
     try { baixarPDF(); } catch(e){ window.print(); }
+
     var assunto = "Solicitação de contrato PJ — "+S.empresa.razao;
     var mail = "mailto:"+encodeURIComponent(CFG.para)+
       (CFG.cc? "?cc="+encodeURIComponent(CFG.cc)+"&subject=" : "?subject=")+encodeURIComponent(assunto)+
@@ -592,15 +644,37 @@
         });
       }
     };
-    $("doneNote").textContent = "Se o download não abrir, toque em “Baixar de novo”. O arquivo vai para a pasta de downloads do aparelho.";
 
-    document.querySelectorAll(".step").forEach(function(el){ el.classList.remove("on"); });
-    $("done").classList.add("on");
-    $("stepn").textContent = "pronto";
-    $("bar").style.width = "100%";
-    window.scrollTo({top:0,behavior:"smooth"});
+    if(ENDPOINT.indexOf("http") !== 0){
+      finalizar("Solicitação pronta",
+        "O documento foi baixado. Falta um passo: abra o e-mail já preenchido e anexe o arquivo.",
+        "Se o download não abrir, toque em “Baixar de novo”. O arquivo vai para a pasta de downloads do aparelho.");
+      return;
+    }
+
+    $("btnMail").classList.add("hidden");
+    finalizar("Enviando…", "Um instante: estou mandando a solicitação para a Risomed.", "");
+
+    enviarAutomatico().then(function(r){
+      if(r === "ok"){
+        finalizar("Solicitação enviada",
+          "Já mandei para a Risomed com o PDF anexado. Você não precisa fazer nada.",
+          "O responsável comercial recebe e responde no mesmo e-mail.");
+      } else if(r === "indefinido"){
+        finalizar("Solicitação enviada",
+          "O documento foi enviado. Se em alguns minutos ninguém da Risomed responder, use o botão abaixo.",
+          "Para garantir, baixe o PDF e anexe no e-mail da Risomed.");
+        $("btnMail").classList.remove("hidden");
+      } else {
+        finalizar("Solicitação pronta",
+          "Não consegui enviar automaticamente. O documento foi baixado: abra o e-mail já preenchido e anexe o arquivo.",
+          "Se o download não abrir, toque em “Baixar de novo”.");
+        $("btnMail").classList.remove("hidden");
+      }
+    });
   });
 
+  /* ---------- prefill pelo link ---------- */
   if(CFG.empresa){
     $("h1a").textContent = "Contrato da "+CFG.empresa;
     $("la").textContent = "Digite o CNPJ da "+CFG.empresa+" e eu busco os dados.";
