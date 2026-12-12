@@ -4,79 +4,86 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Solicitação de contrato · Risomed</title>
+<meta name="description" content="Solicitação de contrato PJ da Risomed — preencha em 2 minutos.">
+<meta property="og:title" content="Solicitação de contrato · Risomed">
+<meta property="og:description" content="Preencha em 2 minutos. O resto a gente busca no seu CNPJ.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312192C'/%3E%3Ctext x='16' y='22' font-family='Helvetica,Arial' font-size='17' font-weight='bold' fill='%23FA8329' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E">
 <style>
-  :root{--orange:#FA8329;--navy:#12192C;--bg:#FAF9F5;--ink:#2C2929;--gray:#6B7280;--line:#E7E3DA;--ok:#1F7A4D;--warn:#B4441F}
-  *{box-sizing:border-box}html,body{margin:0;padding:0}
-  body{background:var(--bg);color:var(--ink);font-family:"Inter",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
-  .app{max-width:640px;margin:0 auto;padding:26px 20px 90px}
-  .top{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:24px}
-  .brand .logo{width:104px;height:auto;display:block}
-  .brand small{display:block;color:var(--gray);font-size:10.5px;margin-top:9px;letter-spacing:.07em;text-transform:uppercase}
-  .stepn{font-size:11.5px;color:var(--gray);letter-spacing:.07em;text-transform:uppercase;padding-bottom:3px}
-  .bar{height:3px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:32px}
-  .bar i{display:block;height:100%;width:25%;background:var(--orange);border-radius:3px;transition:width .35s ease}
-  .step{display:none}.step.on{display:block;animation:in .28s ease}
-  @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-  h1{font-family:"Montserrat","Segoe UI",Helvetica,Arial,sans-serif;font-weight:800;font-size:26px;line-height:1.22;letter-spacing:-.02em;color:var(--navy);margin:0 0 8px}
-  .lead{color:var(--gray);font-size:14.5px;line-height:1.55;margin:0 0 24px}
-  label{display:block;font-size:11.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--gray);margin:0 0 7px}
-  .field{margin-bottom:17px}
-  input,select{width:100%;padding:14px 15px;font-size:16px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:12px;outline:none;font-family:inherit;transition:border-color .15s,box-shadow .15s}
-  input:focus,select:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(18,25,44,.07)}
-  input::placeholder{color:#B6B1A8}
-  input.big{font-size:20px;letter-spacing:.03em;font-weight:600;padding:17px 16px}
-  input.bad{border-color:var(--warn)}
-  .hint{font-size:12.5px;color:var(--gray);margin-top:7px;line-height:1.45}
-  .err{font-size:12.5px;color:var(--warn);margin-top:7px;display:none}.err.on{display:block}
-  .row{display:flex;gap:12px}.row>*{flex:1;min-width:0}.row .small{flex:0 0 92px}
-  button{font-family:inherit;cursor:pointer;border:none}
-  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--orange);color:var(--navy);font-weight:700;font-size:16px;padding:15px 26px;border-radius:12px;transition:filter .15s,transform .1s}
-  .btn:hover{filter:brightness(1.05)}.btn:active{transform:translateY(1px)}
-  .btn.ghost{background:transparent;color:var(--navy);font-weight:600;border:1px solid var(--line)}
-  .btn.dark{background:var(--navy);color:#fff}
-  .actions{display:flex;gap:12px;align-items:center;margin-top:28px;flex-wrap:wrap}
-  .found{border:1px solid var(--line);background:#fff;border-radius:16px;padding:19px;margin:4px 0;display:none}
-  .found.on{display:block}
-  .found .nm{font-weight:700;font-size:16px;color:var(--navy);line-height:1.35;margin-bottom:3px}
-  .found .fx{font-size:12.5px;color:var(--gray);margin-bottom:14px}
-  .kv{display:grid;grid-template-columns:100px 1fr;gap:6px 14px;font-size:14px;line-height:1.45;margin:0}
-  .kv dt{color:var(--gray);font-size:12.5px}.kv dd{margin:0}
-  .tag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:999px;background:#EAF3EE;color:var(--ok);margin-bottom:11px}
-  .tag.bad{background:#FBEBE5;color:var(--warn)}
-  .sw{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;background:#fff;border:1px solid var(--line);border-radius:12px;margin:0 0 16px;cursor:pointer}
-  .sw input{appearance:none;-webkit-appearance:none;width:42px;height:24px;flex:0 0 42px;margin:0;background:var(--line);border-radius:99px;position:relative;transition:background .18s;border:none}
-  .sw input:checked{background:var(--orange)}
-  .sw input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .18s}
-  .sw input:checked::after{transform:translateX(18px)}
-  .sw span{font-size:14px;line-height:1.4;padding-top:1px}
-  .sw span b{display:block;font-weight:600}
-  .sw span i{font-style:normal;color:var(--gray);font-size:12px}
-  .hidden{display:none}
-  .cards{display:grid;gap:10px;margin:2px 0 4px}
-  .opt{display:flex;align-items:flex-start;gap:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;cursor:pointer;transition:border-color .15s}
-  .opt input{appearance:none;-webkit-appearance:none;width:18px;height:18px;flex:0 0 18px;margin:2px 0 0;border:1.5px solid #CFC9BE;border-radius:50%;background:#fff}
-  .opt input:checked{border:5px solid var(--orange)}
-  .opt.on{border-color:var(--navy)}
-  .opt b{display:block;font-weight:600;font-size:14.5px;line-height:1.35}
-  .opt i{font-style:normal;display:block;color:var(--gray);font-size:12px;margin-top:3px;line-height:1.4}
-  .seg{display:flex;gap:8px}
-  .seg button{flex:1;padding:13px 0;font-size:15px;font-weight:600;color:var(--gray);background:#fff;border:1px solid var(--line);border-radius:12px;transition:.15s}
-  .seg button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
-  .rev{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:12px}
-  .rev header{display:flex;justify-content:space-between;align-items:center;padding:12px 17px;border-bottom:1px solid var(--line);background:#FCFBF8}
-  .rev header span{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--gray)}
-  .rev header button{background:none;color:var(--navy);font-size:12.5px;font-weight:600;text-decoration:underline}
-  .rev .body{padding:15px 17px;font-size:14px;line-height:1.5}
-  .rev .body p{margin:0 0 5px}.rev .body p:last-child{margin:0}
-  .rev .body small{color:var(--gray);font-size:12.5px;display:block;margin-top:7px}
-  .note{font-size:12.5px;color:var(--gray);line-height:1.5;margin-top:20px}
-  .done{display:none;text-align:center;padding-top:20px}.done.on{display:block}
-  .check{width:60px;height:60px;border-radius:50%;background:#EAF3EE;display:flex;align-items:center;justify-content:center;margin:0 auto 18px}
-  .check svg{width:26px;height:26px}
-  .done .actions{justify-content:center}
+:root{--orange:#FA8329;--navy:#12192C;--bg:#FAF9F5;--ink:#2C2929;--gray:#6B7280;--line:#E7E3DA;--ok:#1F7A4D;--warn:#B4441F}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:"Inter",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.app{max-width:640px;margin:0 auto;padding:26px 20px 90px}
+.top{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:24px}
+.brand .logo{width:104px;height:auto;display:block}
+.brand small{display:block;color:var(--gray);font-size:10.5px;margin-top:9px;letter-spacing:.07em;text-transform:uppercase}
+.stepn{font-size:11.5px;color:var(--gray);letter-spacing:.07em;text-transform:uppercase;padding-bottom:3px}
+.bar{height:3px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:32px}
+.bar i{display:block;height:100%;width:25%;background:var(--orange);border-radius:3px;transition:width .35s ease}
+.step{display:none}
+.step.on{display:block;animation:in .28s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h1{font-weight:800;font-size:26px;line-height:1.22;letter-spacing:-.02em;color:var(--navy);margin:0 0 8px}
+.lead{color:var(--gray);font-size:14.5px;line-height:1.55;margin:0 0 24px}
+label{display:block;font-size:11.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--gray);margin:0 0 7px}
+.field{margin-bottom:17px}
+input,select{width:100%;padding:14px 15px;font-size:16px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:12px;outline:none;font-family:inherit;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(18,25,44,.07)}
+input::placeholder{color:#B6B1A8}
+input.big{font-size:20px;letter-spacing:.03em;font-weight:600;padding:17px 16px}
+input.bad{border-color:var(--warn)}
+.hint{font-size:12.5px;color:var(--gray);margin-top:7px;line-height:1.45}
+.err{font-size:12.5px;color:var(--warn);margin-top:7px;display:none}
+.err.on{display:block}
+.row{display:flex;gap:12px}
+.row>*{flex:1;min-width:0}
+.row .small{flex:0 0 92px}
+button{font-family:inherit;cursor:pointer;border:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--orange);color:var(--navy);font-weight:700;font-size:16px;padding:15px 26px;border-radius:12px;transition:filter .15s,transform .1s}
+.btn:hover{filter:brightness(1.05)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--navy);font-weight:600;border:1px solid var(--line)}
+.btn.dark{background:var(--navy);color:#fff}
+.actions{display:flex;gap:12px;align-items:center;margin-top:28px;flex-wrap:wrap}
+.found{border:1px solid var(--line);background:#fff;border-radius:16px;padding:19px;margin:4px 0;display:none}
+.found.on{display:block}
+.found .nm{font-weight:700;font-size:16px;color:var(--navy);line-height:1.35;margin-bottom:3px}
+.found .fx{font-size:12.5px;color:var(--gray);margin-bottom:14px}
+.kv{display:grid;grid-template-columns:100px 1fr;gap:6px 14px;font-size:14px;line-height:1.45;margin:0}
+.kv dt{color:var(--gray);font-size:12.5px}
+.kv dd{margin:0}
+.tag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:999px;background:#EAF3EE;color:var(--ok);margin-bottom:11px}
+.tag.bad{background:#FBEBE5;color:var(--warn)}
+.sw{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;background:#fff;border:1px solid var(--line);border-radius:12px;margin:0 0 16px;cursor:pointer}
+.sw input{appearance:none;-webkit-appearance:none;width:42px;height:24px;flex:0 0 42px;margin:0;background:var(--line);border-radius:99px;position:relative;transition:background .18s;border:none}
+.sw input:checked{background:var(--orange)}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .18s}
+.sw input:checked::after{transform:translateX(18px)}
+.sw span{font-size:14px;line-height:1.4;padding-top:1px}
+.sw span b{display:block;font-weight:600}
+.sw span i{font-style:normal;color:var(--gray);font-size:12px}
+.hidden{display:none}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;padding:13px 0;font-size:15px;font-weight:600;color:var(--gray);background:#fff;border:1px solid var(--line);border-radius:12px;transition:.15s}
+.seg button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.rev{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:12px}
+.rev header{display:flex;justify-content:space-between;align-items:center;padding:12px 17px;border-bottom:1px solid var(--line);background:#FCFBF8}
+.rev header span{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--gray)}
+.rev header button{background:none;color:var(--navy);font-size:12.5px;font-weight:600;text-decoration:underline}
+.rev .body{padding:15px 17px;font-size:14px;line-height:1.5}
+.rev .body p{margin:0 0 5px}
+.rev .body p:last-child{margin:0}
+.rev .body small{color:var(--gray);font-size:12.5px;display:block;margin-top:7px}
+.note{font-size:12.5px;color:var(--gray);line-height:1.5;margin-top:20px}
+.done{display:none;text-align:center;padding-top:20px}
+.done.on{display:block}
+.check{width:60px;height:60px;border-radius:50%;background:#EAF3EE;display:flex;align-items:center;justify-content:center;margin:0 auto 18px}
+.check svg{width:26px;height:26px}
+.done .actions{justify-content:center}
 </style>
 </head>
 <body>
+
 <div class="app" id="app">
   <div class="top">
     <div class="brand"><img class="logo" src="logo.svg" alt="Risomed"><small>Solicitação de contrato PJ</small></div>
@@ -97,7 +104,10 @@
       <div class="tag" id="situacao">Carregando…</div>
       <div class="nm" id="fRazao"></div>
       <div class="fx" id="fFantasia"></div>
-      <dl class="kv"><dt>Endereço</dt><dd id="fEnd"></dd><dt>Telefone</dt><dd id="fFone">—</dd></dl>
+      <dl class="kv">
+        <dt>Endereço</dt><dd id="fEnd"></dd>
+        <dt>Telefone</dt><dd id="fFone">—</dd>
+      </dl>
       <div class="hint" id="fSocio" style="margin-top:12px"></div>
     </div>
     <div class="actions" id="s1actions">
@@ -180,15 +190,6 @@
         <button type="button" data-dia="20">20</button>
       </div>
     </div>
-    <div class="field">
-      <label>Como o benefício chega ao time</label>
-      <div class="cards" id="tipoCards">
-        <label class="opt on"><input type="radio" name="tipo" value="COMPULSORIO" checked>
-          <span><b>A empresa paga para todos</b><i>Todo mundo entra no mesmo dia</i></span></label>
-        <label class="opt"><input type="radio" name="tipo" value="ADESAO">
-          <span><b>Cada funcionário decide se quer</b><i>Ele entra quando aceitar</i></span></label>
-      </div>
-    </div>
     <div class="actions">
       <button class="btn ghost" type="button" data-back="2">Voltar</button>
       <button class="btn" id="btn3" type="button">Conferir</button>
@@ -226,6 +227,8 @@
     <div class="note" id="doneNote"></div>
   </section>
 </div>
+
 <script src="app.js"></script>
+
 </body>
 </html>
