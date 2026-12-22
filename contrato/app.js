@@ -19,10 +19,10 @@
 
   var S = {
     empresa:{razao:"",fantasia:"",cnpj:"",ie:"ISENTO",cep:"",endereco:"",bairro:"",cidade:"",uf:"",fone:""},
-    rep:{nome:"",cpf:"",email:"",celular:"",cargo:""},
+    rep:{nome:"",cpf:"",rg:"",email:"",celular:"",cargo:""},
     fin:{nome:"",email:"",fone:"",mesmo:true},
-    adm:{nome:"",cargo:"",email:"",mesmo:true},
-    contrato:{vidas:"",inicio:"",dia:"10",tipo:"COMPULSORIO"}
+    adm:{nome:"",cargo:"",email:"",celular:"",mesmo:true},
+    contrato:{vidas:"",inicio:"",dia:"10",tipo:"COMPULSORIO",numero:"",wellhub:true,cobranca:{}}
   };
 
   function $(id){ return document.getElementById(id); }
@@ -213,6 +213,18 @@
   $("swAdm").addEventListener("change", function(){
     $("boxAdm").classList.toggle("hidden", this.checked);
   });
+  $("aCel").addEventListener("input", function(){ this.value = mFone(this.value); });
+  $("cCep").addEventListener("input", function(){ this.value = mCEP(this.value); });
+  function comboDe(){
+    var v = +digits($("vidas").value)||0, wh = $("swWellhub").checked;
+    if(v<1) return "";
+    return v<=9 ? (wh?"A+":"A") : (wh?"B":"C");
+  }
+  function mostraCombo(){
+    var c = comboDe();
+    $("comboHint").textContent = c ? "Seu contrato sai no Combo "+c+"." : "";
+  }
+  $("swWellhub").addEventListener("change", mostraCombo);
 
   function fail(el){ el.classList.add("bad"); el.focus(); return false; }
 
@@ -223,6 +235,7 @@
     S.rep.email = $("rMail").value.trim();
     S.rep.celular = $("rCel").value.trim();
     S.rep.cargo = $("rCargo").value.trim();
+    S.rep.rg = $("rRg").value.trim();
     if(!S.rep.nome) return fail($("rNome"));
     if(!okCPF(S.rep.cpf)) return fail($("rCpf"));
     if(digits(S.rep.celular).length<10) return fail($("rCel"));
@@ -238,10 +251,11 @@
     }
 
     if($("swAdm").checked){
-      S.adm = {nome:S.fin.nome, cargo:S.rep.cargo, email:S.fin.email, mesmo:true};
+      S.adm = {nome:S.fin.nome, cargo:S.rep.cargo, email:S.fin.email, celular:S.fin.fone||S.rep.celular, mesmo:true};
     } else {
       ["aNome","aMail"].forEach(function(id){ $(id).classList.remove("bad"); });
-      S.adm = {nome:$("aNome").value.trim(), cargo:$("aCargo").value.trim(), email:$("aMail").value.trim(), mesmo:false};
+      S.adm = {nome:$("aNome").value.trim(), cargo:$("aCargo").value.trim(), email:$("aMail").value.trim(),
+               celular:$("aCel").value.trim(), mesmo:false};
       if(!S.adm.nome) return fail($("aNome"));
       if(!okMail(S.adm.email)) return fail($("aMail"));
     }
@@ -261,14 +275,32 @@
       S.contrato.dia = this.dataset.dia;
     });
   });
-  $("vidas").addEventListener("input", function(){ this.classList.remove("bad"); });
+  $("vidas").addEventListener("input", function(){ this.classList.remove("bad"); mostraCombo(); });
 
+  $("swCob").addEventListener("change", function(){
+    $("boxCob").classList.toggle("hidden", this.checked);
+  });
   $("btn3").addEventListener("click", function(){
     var v = digits($("vidas").value);
     if(!v || +v<1) return fail($("vidas"));
     S.contrato.vidas = v;
     S.contrato.inicio = $("inicio").value || "";
     S.contrato.tipo = "COMPULSORIO";
+    S.contrato.numero = $("nContrato").value.trim();
+    S.contrato.wellhub = $("swWellhub").checked;
+    S.contrato.combo = comboDe();
+    if($("swCob").checked){
+      S.contrato.cobranca = {};
+    } else {
+      ["cEnd","cCidade","cUf"].forEach(function(id){ $(id).classList.remove("bad"); });
+      if(!$("cEnd").value.trim()) return fail($("cEnd"));
+      if(!$("cCidade").value.trim()) return fail($("cCidade"));
+      if($("cUf").value.trim().length!==2) return fail($("cUf"));
+      S.contrato.cobranca = {
+        endereco:$("cEnd").value.trim(), bairro:$("cBairro").value.trim(),
+        cep:$("cCep").value.trim(), cidade:$("cCidade").value.trim(), uf:$("cUf").value.trim().toUpperCase()
+      };
+    }
     renderRev();
     go(4);
   });
@@ -290,15 +322,25 @@
       "<p><small>Grafia como consta na Receita — dá para ajustar em “editar”.</small></p>";
 
     var p = "<p>"+esc(S.rep.nome)+(S.rep.cargo? " · "+esc(S.rep.cargo):"")+"</p>"+
+            "<p>CPF "+esc(S.rep.cpf)+(S.rep.rg? " · RG "+esc(S.rep.rg):"")+"</p>"+
             "<p>"+esc(S.rep.email)+" · "+esc(S.rep.celular)+"</p>";
     p += "<p><small>Financeiro: "+(S.fin.mesmo? "você mesmo" : esc(S.fin.nome)+" · "+esc(S.fin.email))+"</small></p>";
     if(!S.adm.mesmo) p += "<p><small>Contrato no dia a dia: "+esc(S.adm.nome)+" · "+esc(S.adm.email)+"</small></p>";
     else p += "<p><small>Contrato no dia a dia: "+esc(S.adm.nome)+"</small></p>";
     $("revPessoas").innerHTML = p;
 
+    var cobTxt = (S.contrato.cobranca && S.contrato.cobranca.endereco)
+      ? esc(S.contrato.cobranca.endereco)+(S.contrato.cobranca.bairro? " — "+esc(S.contrato.cobranca.bairro):"")+
+        "<br>"+esc(S.contrato.cobranca.cidade)+" / "+esc(S.contrato.cobranca.uf)+
+        (S.contrato.cobranca.cep? " · "+esc(S.contrato.cobranca.cep):"")
+      : "o mesmo endereço da empresa";
+
     $("revContrato").innerHTML =
-      "<p><b>"+esc(S.contrato.vidas)+"</b> pessoas · início em <b>"+dataBR(S.contrato.inicio)+"</b></p>"+
-      "<p>Pagamento todo dia <b>"+esc(S.contrato.dia)+"</b></p>"+
+      "<p><b>"+esc(S.contrato.vidas)+"</b> funcionários elegíveis · <b>Combo "+esc(S.contrato.combo||"—")+"</b>"+
+        (S.contrato.wellhub? " · com Wellhub" : " · sem Wellhub")+"</p>"+
+      "<p>Início em <b>"+dataBR(S.contrato.inicio)+"</b> · pagamento todo dia <b>"+esc(S.contrato.dia)+"</b></p>"+
+      "<p>Número do contrato: "+esc(S.contrato.numero||"a numerar na assinatura")+"</p>"+
+      "<p>Cobrança: "+cobTxt+"</p>"+
       "<p>A empresa paga para todos — todo mundo entra no mesmo dia</p>"+
       "<p><small>Valor e vendedor entram com a proposta comercial e não aparecem aqui.</small></p>";
   }
@@ -347,9 +389,13 @@
 
   function buildPDF(){
     var W=595.28, H=841.89, L=46, R=W-46, colw=(R-L-26)/2;
-    var ops = [], y = H-46;
     var NAVY="0.071 0.098 0.173", GRAY="0.42 0.44 0.47", INK="0.173 0.161 0.161",
         ORANGE="0.980 0.514 0.161", LINE="0.906 0.890 0.855";
+
+    var pages = [[]];            // uma lista de operadores por página
+    var ops = pages[0];
+    var y = H-46;
+    var rodape = 78;             // limite inferior do conteúdo
 
     function txt(x,yy,size,font,color,s){
       s = clean(s);
@@ -361,10 +407,25 @@
     function rect(x,yy,w,h,color){
       ops.push(color+" rg "+x.toFixed(2)+" "+yy.toFixed(2)+" "+w.toFixed(2)+" "+h.toFixed(2)+" re f");
     }
+
+    // nova página
+    function novaPagina(){
+      ops = []; pages.push(ops); y = H-46;
+      // marca discreta de continuação
+      txt(L, H-40, 7, "F1", GRAY, "Solicitação de contrato — continuação");
+      y = H-64;
+    }
+    // garante espaço; se não houver, quebra
+    function precisa(h){
+      if(y - h < rodape){ novaPagina(); return true; }
+      return false;
+    }
+
     function sectionLabel(s){
-      y -= 6;
+      precisa(26);
+      y -= 4;
       txt(L, y, 6.6, "F2", GRAY, s.toUpperCase());
-      y -= 4; ln(L, y, R, y, 0.5, LINE); y -= 13;
+      y -= 3; ln(L, y, R, y, 0.5, LINE); y -= 9;
     }
     function field(x, yy, label, value, width){
       txt(x, yy, 6.2, "F1", GRAY, label.toUpperCase());
@@ -375,7 +436,22 @@
       });
       return cy;
     }
+    // linha com dois campos: devolve o novo y e já garante espaço
+    function linha2(l1,v1,l2,v2){
+      precisa(30);
+      var y0 = y;
+      var ya = field(L, y0, l1, v1, colw);
+      field(L+colw+26, y0, l2, v2, colw);
+      y = Math.min(ya, y0-9.5) - 8;
+    }
+    function linha1(l1,v1){
+      precisa(26);
+      var y0 = y;
+      var ya = field(L, y0, l1, v1, R-L);
+      y = Math.min(ya, y0-9.5) - 8;
+    }
 
+    /* cabeçalho da primeira página */
     txt(L, y-14, 21, "F2", NAVY, "Risomed");
     ops.push("0.980 0.514 0.161 RG 2.2 w "+(L+1)+" "+(y-19).toFixed(2)+" m "+(L+56)+" "+(y-20.4).toFixed(2)+" l S");
     txt(L, y-29, 7, "F2", GRAY, "SOLICITAÇÃO DE CONTRATO — PESSOA JURÍDICA");
@@ -384,79 +460,53 @@
     var hojeBR = String(hoje.getDate()).padStart(2,"0")+"/"+String(hoje.getMonth()+1).padStart(2,"0")+"/"+hoje.getFullYear();
     txt(R-140, y-2, 7, "F1", GRAY, "Emitido em "+hojeBR);
     txt(R-140, y-12, 7, "F1", GRAY, "ANS nº 35.215-2");
-    y -= 40;
-    ln(L, y, R, y, 1.4, NAVY); y -= 18;
+    y -= 38;
+    ln(L, y, R, y, 1.4, NAVY); y -= 14;
 
+    /* empresa */
     sectionLabel("Empresa");
-    field(L, y, "Razão social", S.empresa.razao, R-L);
-    y -= 27;
-    var y0 = y;
-    var ya = field(L, y0, "CNPJ", fCNPJ(S.empresa.cnpj), colw);
-    field(L+colw+26, y0, "Inscrição estadual", S.empresa.ie, colw);
-    y = Math.min(ya, y0-9.5) - 11;
+    linha1("Razão social", S.empresa.razao);
+    linha2("CNPJ", fCNPJ(S.empresa.cnpj), "Inscrição estadual", S.empresa.ie);
+    linha2("Endereço", S.empresa.endereco, "Bairro", S.empresa.bairro);
+    linha2("Cidade", S.empresa.cidade+" / "+S.empresa.uf, "CEP", S.empresa.cep);
+    linha2("Telefone", S.empresa.fone, "Nome fantasia", S.empresa.fantasia||"—");
 
-    y0 = y;
-    var yb = field(L, y0, "Endereço", S.empresa.endereco, colw);
-    field(L+colw+26, y0, "Bairro", S.empresa.bairro, colw);
-    y = Math.min(yb, y0-9.5) - 11;
+    var cob = S.contrato.cobranca || {};
+    if(cob.endereco){
+      sectionLabel("Endereço de cobrança");
+      linha1("Endereço", cob.endereco + (cob.bairro? " — "+cob.bairro : ""));
+      linha2("Cidade", cob.cidade+" / "+cob.uf, "CEP", cob.cep||"—");
+    } else {
+      sectionLabel("Endereço de cobrança");
+      linha1("Endereço", "O mesmo da empresa");
+    }
 
-    y0 = y;
-    var yc = field(L, y0, "Cidade", S.empresa.cidade+" / "+S.empresa.uf, colw);
-    field(L+colw+26, y0, "CEP", S.empresa.cep, colw);
-    y = Math.min(yc, y0-9.5) - 11;
-
-    y0 = y;
-    var yd = field(L, y0, "Telefone", S.empresa.fone, colw);
-    y = Math.min(yd, y0-9.5) - 6;
-
+    /* representante */
     sectionLabel("Representante legal");
-    y0 = y;
-    var y1 = field(L, y0, "Nome", S.rep.nome, colw);
-    field(L+colw+26, y0, "Cargo", S.rep.cargo, colw);
-    y = Math.min(y1, y0-9.5) - 11;
-    y0 = y;
-    var y2 = field(L, y0, "CPF", S.rep.cpf, colw);
-    field(L+colw+26, y0, "Celular", S.rep.celular, colw);
-    y = Math.min(y2, y0-9.5) - 11;
-    y0 = y;
-    var y3 = field(L, y0, "E-mail", S.rep.email, R-L);
-    y = Math.min(y3, y0-9.5) - 6;
+    linha2("Nome", S.rep.nome, "Cargo", S.rep.cargo);
+    linha2("CPF", S.rep.cpf, "RG", S.rep.rg||"—");
+    linha2("Celular", S.rep.celular, "E-mail", S.rep.email);
 
     var fin = S.fin.mesmo ? {nome:S.rep.nome, email:S.rep.email, fone:S.rep.celular, mesmo:true} : S.fin;
-    var adm = S.adm.mesmo ? {nome:fin.nome, cargo:S.rep.cargo, email:fin.email, mesmo:true} : S.adm;
+    var adm = S.adm.mesmo ? {nome:fin.nome, cargo:S.rep.cargo, email:fin.email, celular:(S.adm.celular||fin.fone||S.rep.celular), mesmo:true} : S.adm;
 
     sectionLabel("Responsável financeiro");
-    y0 = y;
-    var y4 = field(L, y0, "Nome", fin.nome, colw);
-    field(L+colw+26, y0, "Telefone", fin.fone||fin.celular||"—", colw);
-    y = Math.min(y4, y0-9.5) - 11;
-    y0 = y;
-    var y5 = field(L, y0, "E-mail", fin.email, R-L);
-    y = Math.min(y5, y0-9.5) - 6;
+    linha2("Nome", fin.nome, "Telefone", fin.fone||fin.celular||"—");
+    linha1("E-mail", fin.email);
 
     sectionLabel("Responsável administrativo — movimentação do contrato");
-    y0 = y;
-    var y6 = field(L, y0, "Nome", adm.nome, colw);
-    field(L+colw+26, y0, "Cargo", adm.cargo||"—", colw);
-    y = Math.min(y6, y0-9.5) - 11;
-    y0 = y;
-    var y7 = field(L, y0, "E-mail", adm.email, R-L);
-    y = Math.min(y7, y0-9.5) - 6;
+    linha2("Nome", adm.nome, "Cargo", adm.cargo||"—");
+    linha2("E-mail", adm.email, "Celular", adm.celular||"—");
 
+    /* condições */
     sectionLabel("Condições");
-    y0 = y;
-    var y8 = field(L, y0, "Início do contrato", dataBR(S.contrato.inicio), colw);
-    field(L+colw+26, y0, "Dia de pagamento", "dia "+S.contrato.dia, colw);
-    y = Math.min(y8, y0-9.5) - 11;
-    y0 = y;
-    var y9 = field(L, y0, "Forma de contratação",
-      "Coletivo com patrocínio — compulsório", R-L);
-    y = Math.min(y9, y0-9.5) - 11;
-    y0 = y;
-    var y10 = field(L, y0, "Pessoas no plano", S.contrato.vidas+" vidas", colw);
-    field(L+colw+26, y0, "Vendedor", CFG.vendedor, colw);
-    y = Math.min(y10, y0-9.5) - 8;
+    linha2("Início do contrato", dataBR(S.contrato.inicio), "Dia de pagamento", "dia "+S.contrato.dia);
+    linha2("Forma de contratação", "Coletivo com patrocínio — compulsório", "Pessoas no plano", S.contrato.vidas+" vidas");
+    linha2("Wellhub", S.contrato.wellhub? "Incluído" : "Não incluído", "Combo", S.contrato.combo||"—");
+    linha2("Número do contrato", S.contrato.numero||"a numerar na assinatura", "Vendedor", CFG.vendedor);
 
+    /* resumo das soluções */
+    precisa(60);
     var corpo = "Plataforma multibenefícios em saúde corporativa: diagnóstico psicossocial com relatório para a NR-01, acesso aos serviços digitais da Wellhub, telemedicina com mais de 20 especialidades, plano odontológico e desconto em farmácias.";
     var boxPad = 8, boxTop = y, lns = wrap(corpo, 8, "F1", R-L-2*boxPad-6);
     var boxH = lns.length*10 + 2*boxPad;
@@ -464,8 +514,10 @@
     rect(L, boxTop-boxH, 2.2, boxH, ORANGE);
     var ty = boxTop-boxPad-7.6;
     lns.forEach(function(t){ txt(L+boxPad+4, ty, 8, "F1", INK, t); ty -= 10; });
-    y = boxTop-boxH-30;
+    y = boxTop-boxH-8;
 
+    /* assinaturas */
+    precisa(58);
     var sw2 = (R-L-40)/2;
     ln(L, y, L+sw2, y, 0.7, INK);
     ln(R-sw2, y, R, y, 0.7, INK);
@@ -474,39 +526,61 @@
     txt(R-sw2, y-10, 7.4, "F2", INK, "Risomed");
     txt(R-sw2, y-19, 7.4, "F1", GRAY, "Alexandre Martinelli");
 
-    ln(L, 62, R, 62, 0.5, LINE);
-    txt(L, 52, 6.6, "F1", GRAY, "Risomed Planos Odontológicos Ltda · CNPJ 00.743.507/0001-35 · ANS nº 35.215-2");
-    txt(L, 43, 6.6, "F1", GRAY, "(11) 3515-5400 · relacionamento@risomed.com.br · risomed.com.br");
+    /* rodapé em cada página */
+    pages.forEach(function(pg, idx){
+      var antigo = ops; ops = pg;
+      ln(L, 62, R, 62, 0.5, LINE);
+      txt(L, 52, 6.6, "F1", GRAY, "Risomed Planos Odontológicos Ltda · CNPJ 00.743.507/0001-35 · ANS nº 35.215-2");
+      txt(L, 43, 6.6, "F1", GRAY, "(11) 3515-5400 · relacionamento@risomed.com.br · risomed.com.br");
+      if(pages.length>1){
+        txt(R-40, 43, 6.6, "F1", GRAY, (idx+1)+" / "+pages.length);
+      }
+      ops = antigo;
+    });
 
-    return montaPDF(ops.join("\n"), W, H);
+    return montaPDF(pages.map(function(pg){ return pg.join("\n"); }), W, H);
   }
 
-  function montaPDF(stream, W, H){
+  function montaPDF(streams, W, H){
+    if(typeof streams === "string") streams = [streams];
     var parts = [], off = 0;
     function push(s){ var b = new Uint8Array(s.length); for(var i=0;i<s.length;i++) b[i]=s.charCodeAt(i)&0xFF;
       parts.push(b); off += b.length; }
 
     push("%PDF-1.4\n");
-    var offsets = [], objs = [];
-    objs[1] = "<< /Type /Catalog /Pages 2 0 R >>";
-    objs[2] = "<< /Type /Pages /Kids [3 0 R] /Count 1 >>";
-    objs[3] = "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+W.toFixed(2)+" "+H.toFixed(2)+
-      "] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /Contents 4 0 R >>";
-    objs[5] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
-    objs[6] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
 
-    for(var n=1;n<=6;n++){
-      if(n===4) continue;
-      offsets[n] = off;
-      push(n+" 0 obj\n"+objs[n]+"\nendobj\n");
+    var objs = [], offsets = [];
+    // 1 catálogo, 2 páginas, 3 e 4 fontes; depois, por página: objeto da página e conteúdo
+    var kids = [];
+    for(var k=0;k<streams.length;k++){ kids.push((5+2*k)+" 0 R"); }
+
+    objs[1] = "<< /Type /Catalog /Pages 2 0 R >>";
+    objs[2] = "<< /Type /Pages /Kids ["+kids.join(" ")+"] /Count "+streams.length+" >>";
+    objs[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
+    objs[4] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
+
+    for(var p=0;p<streams.length;p++){
+      objs[5+2*p] = "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+W.toFixed(2)+" "+H.toFixed(2)+
+        "] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents "+(6+2*p)+" 0 R >>";
+      objs[6+2*p] = "STREAM:"+streams[p];
     }
-    offsets[4] = off;
-    push("4 0 obj\n<< /Length "+stream.length+" >>\nstream\n"+stream+"\nendstream\nendobj\n");
+
+    var totalObjs = 4 + 2*streams.length;
+    for(var n=1;n<=totalObjs;n++){
+      offsets[n] = off;
+      var o = objs[n];
+      if(o.indexOf("STREAM:")===0){
+        var st = o.substring(7);
+        push(n+" 0 obj\n<< /Length "+st.length+" >>\nstream\n"+st+"\nendstream\nendobj\n");
+      } else {
+        push(n+" 0 obj\n"+o+"\nendobj\n");
+      }
+    }
 
     var xref = off;
-    push("xref\n0 7\n0000000000 65535 f \n");
-    for(var i=1;i<=6;i++) push(String(offsets[i]).padStart(10,"0")+" 00000 n \n");
-    push("trailer\n<< /Size 7 /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF\n");
+    push("xref\n0 "+(totalObjs+1)+"\n0000000000 65535 f \n");
+    for(var m=1;m<=totalObjs;m++) push(String(offsets[m]).padStart(10,"0")+" 00000 n \n");
+    push("trailer\n<< /Size "+(totalObjs+1)+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF\n");
 
     var total = 0; parts.forEach(function(p){ total += p.length; });
     var out = new Uint8Array(total), po = 0;
@@ -551,19 +625,24 @@
       "",
       "REPRESENTANTE LEGAL",
       S.rep.nome+(S.rep.cargo? " · "+S.rep.cargo : ""),
-      "CPF "+S.rep.cpf+" · "+S.rep.celular,
+      "CPF "+S.rep.cpf+(S.rep.rg? " · RG "+S.rep.rg : "")+" · "+S.rep.celular,
       S.rep.email,
       "",
       "FINANCEIRO",
       fin.nome+" · "+fin.email+(fin.fone? " · "+fin.fone : ""),
       "",
       "ADMINISTRATIVO",
-      adm.nome+(adm.cargo? " · "+adm.cargo : "")+" · "+adm.email,
+      adm.nome+(adm.cargo? " · "+adm.cargo : "")+" · "+adm.email+(adm.celular? " · "+adm.celular : ""),
       "",
       "CONDIÇÕES",
       "Início "+dataBR(S.contrato.inicio)+" · pagamento dia "+S.contrato.dia,
       "Compulsório (a empresa paga para todos)",
       S.contrato.vidas+" vidas",
+      "Combo "+(S.contrato.combo||"—")+(S.contrato.wellhub? " (com Wellhub)" : " (sem Wellhub)"),
+      "Número do contrato: "+(S.contrato.numero||"a numerar na assinatura"),
+      (S.contrato.cobranca && S.contrato.cobranca.endereco)
+        ? "Cobrança: "+S.contrato.cobranca.endereco+" — "+S.contrato.cobranca.cidade+"/"+S.contrato.cobranca.uf
+        : "Cobrança: mesmo endereço da empresa",
       "",
       "Documento em anexo."
     ].join("\n");
