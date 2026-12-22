@@ -156,7 +156,7 @@
       cargo: rep.cargo,
       cpf: rep.cpf,
       rg: rep.rg,
-      contrato_numero: numeroContrato,
+      contrato_numero: numeroContrato || "____________",
 
       endereco: end.endereco,
       bairro: end.bairro,
