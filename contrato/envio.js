@@ -111,7 +111,7 @@
     }
 
     var rep = {
-      nome: val("rNome"), cpf: val("rCpf"), email: val("rMail"),
+      nome: val("rNome"), cpf: val("rCpf"), rg: val("rRg"), email: val("rMail"),
       celular: val("rCel"), cargo: val("rCargo")
     };
 
@@ -120,17 +120,30 @@
       : { nome: val("fNome"), email: val("fMail"), fone: val("fTel") };
 
     var adm = $("swAdm") && $("swAdm").checked
-      ? { nome: fin.nome, cargo: rep.cargo, email: fin.email }
-      : { nome: val("aNome"), cargo: val("aCargo"), email: val("aMail") };
+      ? { nome: fin.nome, cargo: rep.cargo, email: fin.email, celular: fin.fone || rep.celular }
+      : { nome: val("aNome"), cargo: val("aCargo"), email: val("aMail"), celular: val("aCel") };
 
     var dia = "";
     var b = document.querySelector("#segDia button.on");
     if (b) dia = b.dataset.dia || "";
 
     var inicio = val("inicio");
+    var numeroContrato = val("nContrato");
 
-    var combo = new URLSearchParams(location.search).get("combo") || "";
-    combo = combo.toUpperCase().replace("+", "P");
+    // endereco de cobranca (vazio = mesmo da empresa)
+    var cob = {};
+    if ($("swCob") && !$("swCob").checked) {
+      cob = {
+        endereco: val("cEnd"), bairro: val("cBairro"), cep: val("cCep"),
+        cidade: val("cCidade"), uf: val("cUf")
+      };
+    }
+
+    // Combo sai do numero de funcionarios elegíveis + Wellhub (mesma regra do app.js)
+    var cv = +String(val("vidas") || "").replace(/\D+/g, "") || 0;
+    var cw = $("swWellhub") ? $("swWellhub").checked : true;
+    var combo = "";
+    if (cv > 0) combo = cv <= 9 ? (cw ? "AP" : "A") : (cw ? "B" : "C");
 
     return {
       nome_fantasia: fantasia,
@@ -142,19 +155,26 @@
       celular: rep.celular,
       cargo: rep.cargo,
       cpf: rep.cpf,
+      rg: rep.rg,
+      contrato_numero: numeroContrato,
+
       endereco: end.endereco,
       bairro: end.bairro,
       cidade: end.cidade,
       estado: end.estado,
       cep: end.cep,
-      endereco_cobranca: end.endereco,
+      endereco_cobranca: cob.endereco
+        ? [cob.endereco, cob.bairro, (cob.cidade||"")+(cob.uf? "/"+cob.uf : ""), cob.cep].filter(Boolean).join(" · ")
+        : [end.endereco, end.bairro, end.cidade+"/"+end.estado, end.cep].filter(Boolean).join(" · "),
       rh_nome: adm.nome,
       rh_email: adm.email,
-      rh_celular: fin.fone,
+      rh_celular: adm.celular || fin.fone || rep.celular,
       dia_pagamento: dia,
       vigencia_inicio: isoParaBR(inicio),
       vigencia_fim: fimDaVigencia(inicio),
       data_assinatura: dataLonga(new Date()),
+      wellhub: ($("swWellhub") && $("swWellhub").checked) ? "Incluído" : "Não incluído",
+      combo_nome: combo === "AP" ? "A+" : (combo || ""),
       check_A: combo === "A" ? "X" : "",
       check_AP: combo === "AP" ? "X" : "",
       check_B: combo === "B" ? "X" : "",
