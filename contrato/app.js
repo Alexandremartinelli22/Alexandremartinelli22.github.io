@@ -229,7 +229,7 @@
   function fail(el){ el.classList.add("bad"); el.focus(); return false; }
 
   $("btn2").addEventListener("click", function(){
-    ["rNome","rCpf","rCel","rMail","rCargo"].forEach(function(id){ $(id).classList.remove("bad"); });
+    ["rNome","rCpf","rRg","rCel","rMail","rCargo"].forEach(function(id){ $(id).classList.remove("bad"); });
     S.rep.nome = $("rNome").value.trim();
     S.rep.cpf = $("rCpf").value.trim();
     S.rep.email = $("rMail").value.trim();
@@ -238,6 +238,7 @@
     S.rep.rg = $("rRg").value.trim();
     if(!S.rep.nome) return fail($("rNome"));
     if(!okCPF(S.rep.cpf)) return fail($("rCpf"));
+    if(S.rep.rg.length < 5) return fail($("rRg"));
     if(digits(S.rep.celular).length<10) return fail($("rCel"));
     if(!okMail(S.rep.email)) return fail($("rMail"));
 
