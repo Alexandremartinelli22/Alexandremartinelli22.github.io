@@ -146,7 +146,7 @@
     if (cv > 0) combo = cv <= 9 ? (cw ? "AP" : "A") : (cw ? "B" : "C");
 
     return {
-      nome_fantasia: fantasia,
+      nome_fantasia: fantasia || empresaNome(),
       razao_social: empresaNome(),
       cnpj: val("cnpj"),
       ie: ie,
