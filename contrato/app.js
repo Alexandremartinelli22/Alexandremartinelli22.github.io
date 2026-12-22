@@ -196,6 +196,9 @@
     S.empresa.uf = $("mUf").value.trim().toUpperCase();
     S.empresa.cep = $("mCep").value.trim();
     S.empresa.fone = $("mFone").value.trim();
+    if(!S.empresa.endereco){ $("mEnd").classList.add("bad"); $("mEnd").focus(); return; }
+    if(!S.empresa.bairro){ $("mBairro").classList.add("bad"); $("mBairro").focus(); return; }
+    if(digits(S.empresa.cep).length!==8){ $("mCep").classList.add("bad"); $("mCep").focus(); return; }
     if(!S.empresa.cidade){ $("mCidade").classList.add("bad"); $("mCidade").focus(); return; }
     if(!S.empresa.uf){ $("mUf").classList.add("bad"); $("mUf").focus(); return; }
     go(2);
@@ -241,6 +244,7 @@
     if(S.rep.rg.length < 5) return fail($("rRg"));
     if(digits(S.rep.celular).length<10) return fail($("rCel"));
     if(!okMail(S.rep.email)) return fail($("rMail"));
+    if(!S.rep.cargo) return fail($("rCargo"));
 
     if($("swFin").checked){
       S.fin = {nome:S.rep.nome, email:S.rep.email, fone:S.rep.celular, mesmo:true};
