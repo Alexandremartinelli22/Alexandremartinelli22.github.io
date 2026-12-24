@@ -428,7 +428,7 @@
 
     function sectionLabel(s){
       precisa(26);
-      y -= 4;
+      y -= 2;
       txt(L, y, 6.6, "F2", GRAY, s.toUpperCase());
       y -= 3; ln(L, y, R, y, 0.5, LINE); y -= 9;
     }
@@ -447,13 +447,13 @@
       var y0 = y;
       var ya = field(L, y0, l1, v1, colw);
       field(L+colw+26, y0, l2, v2, colw);
-      y = Math.min(ya, y0-9.5) - 8;
+      y = Math.min(ya, y0-9.5) - 6;
     }
     function linha1(l1,v1){
       precisa(26);
       var y0 = y;
       var ya = field(L, y0, l1, v1, R-L);
-      y = Math.min(ya, y0-9.5) - 8;
+      y = Math.min(ya, y0-9.5) - 6;
     }
 
     /* cabeçalho da primeira página */
@@ -510,11 +510,15 @@
     linha2("Wellhub", S.contrato.wellhub? "Incluído" : "Não incluído", "Combo", S.contrato.combo||"—");
     linha2("Número do contrato", S.contrato.numero||"a numerar na assinatura", "Vendedor", CFG.vendedor);
 
-    /* resumo das soluções */
-    precisa(60);
+    /* resumo das soluções + assinaturas: ficam juntos na mesma pagina,
+       e acima da linha sobra faixa livre para assinar a caneta */
+    var GAP_ASSIN = 46;                  // ~1,6 cm de espaco livre acima da linha
+    var ABAIXO = 22;                     // nomes abaixo da linha
     var corpo = "Plataforma multibenefícios em saúde corporativa: diagnóstico psicossocial com relatório para a NR-01, acesso aos serviços digitais da Wellhub, telemedicina com mais de 20 especialidades, plano odontológico e desconto em farmácias.";
-    var boxPad = 8, boxTop = y, lns = wrap(corpo, 8, "F1", R-L-2*boxPad-6);
+    var boxPad = 8, lns = wrap(corpo, 8, "F1", R-L-2*boxPad-6);
     var boxH = lns.length*10 + 2*boxPad;
+    precisa(boxH + 8 + GAP_ASSIN + ABAIXO + 4);   // se nao couber, quadro e assinaturas descem juntos
+    var boxTop = y;
     rect(L, boxTop-boxH, R-L, boxH, "0.969 0.961 0.937");
     rect(L, boxTop-boxH, 2.2, boxH, ORANGE);
     var ty = boxTop-boxPad-7.6;
@@ -522,7 +526,7 @@
     y = boxTop-boxH-8;
 
     /* assinaturas */
-    precisa(58);
+    y -= GAP_ASSIN;
     var sw2 = (R-L-40)/2;
     ln(L, y, L+sw2, y, 0.7, INK);
     ln(R-sw2, y, R, y, 0.7, INK);
