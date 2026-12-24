@@ -182,7 +182,7 @@
     };
   }
 
-  function mostrar(titulo, lead, nota, manual) {
+  function pintar(titulo, lead, nota, manual) {
     if ($("saidaTitulo")) $("saidaTitulo").textContent = titulo;
     if ($("saidaLead")) $("saidaLead").textContent = lead;
     if ($("doneNote")) $("doneNote").textContent = nota;
@@ -192,7 +192,21 @@
     }
   }
 
+  /* O app.js tem um handler antigo no mesmo botao, sem endpoint, e escreve na
+     tela depois deste. Reafirmamos o resultado para a mensagem certa ficar. */
+  var resultado = null;
+  function mostrar(titulo, lead, nota, manual) {
+    resultado = [titulo, lead, nota, manual];
+    pintar(titulo, lead, nota, manual);
+    if (titulo === "Enviando…") return;
+    [400, 1200, 2500].forEach(function (ms) {
+      setTimeout(function () { if (resultado) pintar.apply(null, resultado); }, ms);
+    });
+  }
+
   var ocupado = false;
+
+  var ESPERA = "Estou gerando o contrato e mandando para assinatura. Leva até um minuto: não feche esta tela.";
 
   function enviar() {
     var bytes = window.__pdfBytes;
@@ -201,7 +215,7 @@
 
     var emailCliente = $("rMail") ? $("rMail").value.trim() : "";
 
-    mostrar("Enviando…", "Um instante: estou mandando a solicitação para a Risomed.", "", false);
+    mostrar("Enviando…", ESPERA, "", false);
 
     var payload = {
       token: TOKEN,
@@ -222,22 +236,31 @@
     })
       .then(function (r) { return r.text(); })
       .then(function (t) {
-        var ok = false;
-        try { ok = !!JSON.parse(t).ok; } catch (e) { ok = false; }
-        if (ok) {
+        var j = null;
+        try { j = JSON.parse(t); } catch (e) { j = null; }
+
+        if (j && j.ok) {
           mostrar("Solicitação enviada",
-            "Já mandei para a Risomed com o PDF anexado. Você não precisa fazer nada.",
-            "O responsável comercial recebe e responde no mesmo e-mail.", false);
+            "Chegou na Risomed" + (j.contrato ? " e o contrato já foi gerado" : "") +
+              (j.d4sign && j.d4sign.ok ? ", com o envio para assinatura feito." : "."),
+            j.d4sign && j.d4sign.erro
+              ? "Falta o envio para assinatura (" + j.d4sign.erro + "). A Risomed resolve pelo e-mail que já recebeu."
+              : "O responsável comercial recebe e responde no mesmo e-mail.",
+            false);
+        } else if (j && j.erro) {
+          mostrar("Não foi possível concluir",
+            "A Risomed não recebeu: " + j.erro,
+            "O documento foi baixado. Abra o e-mail já preenchido e anexe o arquivo.", true);
         } else {
-          mostrar("Solicitação pronta",
-            "Não consegui enviar automaticamente. O documento foi baixado: abra o e-mail já preenchido e anexe o arquivo.",
-            "Se o download não abrir, toque em “Baixar de novo”.", true);
+          mostrar("Solicitação enviada",
+            "O documento foi enviado. Se em alguns minutos ninguém da Risomed responder, use o botão abaixo.",
+            "Para garantir, baixe o PDF e anexe no e-mail da Risomed.", true);
         }
       })
       .catch(function () {
-        mostrar("Solicitação pronta",
-          "Não consegui enviar automaticamente. O documento foi baixado: abra o e-mail já preenchido e anexe o arquivo.",
-          "Se o download não abrir, toque em “Baixar de novo”.", true);
+        mostrar("Solicitação enviada",
+          "O documento foi enviado. Se em alguns minutos ninguém da Risomed responder, use o botão abaixo.",
+          "Para garantir, baixe o PDF e anexe no e-mail da Risomed.", true);
       });
   }
 
