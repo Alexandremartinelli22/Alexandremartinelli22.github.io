@@ -265,11 +265,13 @@
           mostrar("Solicitação enviada",
             "Chegou na Risomed" + (j.contrato ? " e o contrato já foi gerado" : "") +
               (assinou ? ", com o envio para assinatura feito." : "."),
-            assinou
+            j.d4sign && j.d4sign.aviso
+              ? "Atenção: " + j.d4sign.aviso + ". Avise a Risomed pelo e-mail."
+              : (assinou
               ? "Agora é com você: vai chegar um e-mail da D4Sign para assinar. Se não aparecer em alguns minutos, olhe o spam ou o lixo eletrônico."
               : (j.d4sign && j.d4sign.erro
                   ? "Falta o envio para assinatura (" + j.d4sign.erro + "). A Risomed resolve pelo e-mail que já recebeu e avisa você."
-                  : "O responsável comercial recebe e responde no mesmo e-mail."),
+                  : "O responsável comercial recebe e responde no mesmo e-mail.")),
             false);
         } else if (j && j.erro) {
           mostrar("Não foi possível concluir",
