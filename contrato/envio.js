@@ -206,6 +206,27 @@
 
   var ocupado = false;
 
+  function baixarDeNovo() {
+    var bytes = window.__pdfBytes;
+    if (!bytes) return;
+    var blob = new Blob([bytes], { type: "application/pdf" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = nomeArquivo();
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); if (a.parentNode) a.parentNode.removeChild(a); }, 4000);
+  }
+
+  function copiarDados() {
+    var b = $("btnCopy");
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(resumo()).then(function () {
+        if (b) { b.textContent = "Copiado"; setTimeout(function () { b.textContent = "Copiar os dados"; }, 1800); }
+      });
+    }
+  }
+
   var ESPERA = "Estou gerando o contrato e mandando para assinatura. Leva até um minuto: não feche esta tela.";
 
   function enviar() {
@@ -264,9 +285,24 @@
       });
   }
 
+  /* O app.js registra um handler proprio no botao de enviar, com endpoint
+     vazio ("XXXX"): ele baixa o PDF, escreve "nao consegui enviar" por cima da
+     mensagem certa e nao envia nada. Nao da para remover um listener de fora,
+     mas da para trocar o botao por um clone — clone nao carrega listeners. O
+     envio daqui continua funcionando porque ele escuta o clique no document. */
+  (function tirarHandlerAntigo() {
+    var velho = $("btnSend");
+    if (!velho || velho.getAttribute("data-envio-novo") === "1") return;
+    var novoBtn = velho.cloneNode(true);
+    novoBtn.setAttribute("data-envio-novo", "1");
+    if (velho.parentNode) velho.parentNode.replaceChild(novoBtn, velho);
+  })();
+
   document.addEventListener("click", function (e) {
     var alvo = e.target;
     if (!alvo || !alvo.closest) return;
+    if (alvo.closest("#btnPdf")) { baixarDeNovo(); return; }
+    if (alvo.closest("#btnCopy")) { copiarDados(); return; }
     if (!alvo.closest("#btnSend")) return;
     setTimeout(enviar, 500);
   });
